@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FileText, Search, GitCompareArrows, Sparkles } from 'lucide-react';
+import { FileText, Search, GitCompareArrows } from 'lucide-react';
 
 const LINKS = [
   { href: '/', label: 'Documents', icon: FileText, match: (p: string) => p === '/' || p.startsWith('/documents') },
@@ -12,17 +12,15 @@ const LINKS = [
 export function Nav() {
   const pathname = usePathname() || '/';
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-[#171717]/8 bg-white">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-6">
         <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm transition-transform group-hover:scale-105">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-base font-bold tracking-tight text-slate-900">DocIntel</span>
-              <span className="block text-[11px] font-medium leading-none text-slate-500">Document Intelligence</span>
-            </div>
+          <Link href="/" className="flex items-center gap-2.5 text-[#171717]">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="16" height="16" rx="4" fill="#171717" />
+              <path d="M6 7.5h8M6 10.5h5M6 13.5h6.5" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+            <span className="text-[16px] font-medium tracking-[-0.01em]">DocIntel</span>
           </Link>
 
           <nav className="flex items-center gap-1">
@@ -32,13 +30,13 @@ export function Nav() {
                 <Link
                   key={href}
                   href={href}
-                  className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                  className={`flex h-9 items-center gap-2 rounded-lg px-3 text-[14px] font-medium transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     active
-                      ? 'bg-indigo-50 text-indigo-700'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-[#f4f4f5] text-[#171717]'
+                      : 'text-[#525252] hover:bg-[#f4f4f5]/60 hover:text-[#171717]'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 text-current" strokeWidth={1.5} />
                   {label}
                 </Link>
               );
@@ -46,9 +44,9 @@ export function Nav() {
           </nav>
         </div>
 
-        <div className="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-3 py-1 text-xs font-medium text-emerald-700 sm:flex">
-          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-          Pipeline Ready
+        <div className="hidden items-center gap-2 text-[12px] font-mono text-[#737373] sm:flex">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#16a34a]" />
+          Worker ready
         </div>
       </div>
     </header>

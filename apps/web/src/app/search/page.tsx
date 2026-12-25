@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Search as SearchIcon, RotateCcw, Sparkles } from 'lucide-react';
+import { Search as SearchIcon, RotateCcw } from 'lucide-react';
 import { api, fmt } from '@/lib/api';
 import { Badge, Card } from '@/components/ui';
 
@@ -21,38 +21,38 @@ export default function SearchPage() {
     setBusy(false);
   }
 
-  const inp = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20';
+  const inp = 'h-9 w-full rounded-lg border border-[#171717]/10 bg-white px-3 text-[14px] text-[#171717] placeholder:text-[#737373] focus:border-[#1d4ed8] focus:outline-none';
 
   return (
     <>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Search Invoices</h1>
-        <p className="mt-1 text-sm text-slate-500">Combine PostgreSQL full-text keyword filtering with Qdrant semantic vector search.</p>
+        <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-[#171717]">Search</h1>
+        <p className="mt-1 text-[14px] text-[#525252]">Keyword filtering and vector semantic search across processed documents</p>
       </div>
 
       <Card>
         <form onSubmit={run} className="space-y-4">
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
-              <SearchIcon className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <SearchIcon className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#737373]" strokeWidth={1.5} />
               <input
                 id="search-q"
                 name="q"
                 value={p.q}
                 onChange={set('q')}
-                placeholder='Search by invoice number, supplier, line item, or meaning (e.g. "office supplies vendor")…'
-                className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                placeholder="Search by number, supplier, item, or meaning"
+                className="h-9 w-full rounded-lg border border-[#171717]/10 bg-white pl-9 pr-3 text-[14px] text-[#171717] placeholder:text-[#737373] focus:border-[#1d4ed8] focus:outline-none"
               />
             </div>
 
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+            <div className="inline-flex h-9 rounded-lg border border-[#171717]/8 bg-[#f4f4f5] p-0.5">
               {(['hybrid', 'keyword', 'semantic'] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setP({ ...p, mode: m })}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
-                    p.mode === m ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  className={`rounded-md px-3 text-[13px] font-medium capitalize transition-colors duration-150 ${
+                    p.mode === m ? 'bg-white text-[#171717] shadow-[0_1px_2px_rgba(0,0,0,0.05)]' : 'text-[#525252] hover:text-[#171717]'
                   }`}
                 >
                   {m}
@@ -60,87 +60,83 @@ export default function SearchPage() {
               ))}
             </div>
 
-            <button disabled={busy} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50">
-              <Sparkles className="h-4 w-4" /> {busy ? 'Searching…' : 'Search'}
+            <button disabled={busy} className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#171717] px-4 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[#262626] active:scale-[0.98] disabled:opacity-50">
+              <SearchIcon className="h-4 w-4" strokeWidth={1.5} /> {busy ? 'Searching' : 'Search'}
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 md:grid-cols-4">
-            <label htmlFor="f-supplier" className="text-xs font-medium text-slate-500">Supplier
-              <input id="f-supplier" name="supplier" placeholder="e.g. Nordic" value={p.supplier} onChange={set('supplier')} className={`mt-1 ${inp}`} />
+          <div className="grid grid-cols-2 gap-3 border-t border-[#171717]/8 pt-4 md:grid-cols-4">
+            <label htmlFor="f-supplier" className="text-[12px] text-[#525252]">Supplier
+              <input id="f-supplier" name="supplier" placeholder="Supplier name" value={p.supplier} onChange={set('supplier')} className={`mt-1 ${inp}`} />
             </label>
-            <label htmlFor="f-customer" className="text-xs font-medium text-slate-500">Customer
-              <input id="f-customer" name="customer" placeholder="e.g. Apex" value={p.customer} onChange={set('customer')} className={`mt-1 ${inp}`} />
+            <label htmlFor="f-customer" className="text-[12px] text-[#525252]">Customer
+              <input id="f-customer" name="customer" placeholder="Customer name" value={p.customer} onChange={set('customer')} className={`mt-1 ${inp}`} />
             </label>
-            <label htmlFor="f-status" className="text-xs font-medium text-slate-500">Status
+            <label htmlFor="f-status" className="text-[12px] text-[#525252]">Status
               <select id="f-status" name="status" value={p.status} onChange={set('status')} className={`mt-1 ${inp}`}>
-                <option value="">Any status</option><option value="ok">ok</option><option value="needs_review">needs review</option><option value="corrected">corrected</option>
+                <option value="">Any status</option><option value="ok">Ok</option><option value="needs_review">Needs review</option><option value="corrected">Corrected</option>
               </select>
             </label>
-            <label htmlFor="f-currency" className="text-xs font-medium text-slate-500">Currency
-              <input id="f-currency" name="currency" placeholder="USD / EUR / GBP" value={p.currency} onChange={set('currency')} className={`mt-1 ${inp}`} />
+            <label htmlFor="f-currency" className="text-[12px] text-[#525252]">Currency
+              <input id="f-currency" name="currency" placeholder="USD / EUR / BDT" value={p.currency} onChange={set('currency')} className={`mt-1 ${inp}`} />
             </label>
-            <label htmlFor="f-from" className="text-xs font-medium text-slate-500">Date from
+            <label htmlFor="f-from" className="text-[12px] text-[#525252]">Date from
               <input id="f-from" name="dateFrom" type="date" value={p.dateFrom} onChange={set('dateFrom')} className={`mt-1 ${inp}`} />
             </label>
-            <label htmlFor="f-to" className="text-xs font-medium text-slate-500">Date to
+            <label htmlFor="f-to" className="text-[12px] text-[#525252]">Date to
               <input id="f-to" name="dateTo" type="date" value={p.dateTo} onChange={set('dateTo')} className={`mt-1 ${inp}`} />
             </label>
-            <label htmlFor="f-min" className="text-xs font-medium text-slate-500">Min total
+            <label htmlFor="f-min" className="text-[12px] text-[#525252]">Min total
               <input id="f-min" name="minTotal" type="number" placeholder="0.00" value={p.minTotal} onChange={set('minTotal')} className={`mt-1 ${inp}`} />
             </label>
-            <label htmlFor="f-max" className="text-xs font-medium text-slate-500">Max total
+            <label htmlFor="f-max" className="text-[12px] text-[#525252]">Max total
               <input id="f-max" name="maxTotal" type="number" placeholder="100000" value={p.maxTotal} onChange={set('maxTotal')} className={`mt-1 ${inp}`} />
             </label>
           </div>
 
           <div className="flex justify-end">
-            <button type="button" onClick={() => setP(EMPTY)} className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800">
-              <RotateCcw className="h-3.5 w-3.5" /> Reset filters
+            <button type="button" onClick={() => setP(EMPTY)} className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#737373] transition-colors duration-150 hover:text-[#171717]">
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} /> Reset filters
             </button>
           </div>
         </form>
       </Card>
 
-      {err && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{err}</div>}
+      {err && <div className="rounded-xl border border-[#dc2626]/20 bg-[#fef2f2] p-3 text-[13px] text-[#b91c1c]">{err}</div>}
 
       {rows && (
-        <Card title={`${rows.length} result(s)`} subtitle={`Search mode: ${p.mode}`}>
+        <Card title={`${rows.length} result(s)`} subtitle={`Mode: ${p.mode}`}>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <table className="w-full text-left text-[14px]">
+              <thead className="border-b border-[#171717]/8 text-[12px] font-medium text-[#737373]">
                 <tr>
-                  <th className="py-2.5 pr-4">Invoice</th>
-                  <th className="px-3 py-2.5">Supplier</th>
-                  <th className="px-3 py-2.5">Customer</th>
-                  <th className="px-3 py-2.5">Date</th>
-                  <th className="px-3 py-2.5">Total</th>
-                  <th className="px-3 py-2.5">Status</th>
-                  <th className="py-2.5 pl-3">Match</th>
+                  <th className="py-2.5 pr-4 font-medium">Record</th>
+                  <th className="px-3 py-2.5 font-medium">Supplier</th>
+                  <th className="px-3 py-2.5 font-medium">Customer</th>
+                  <th className="px-3 py-2.5 font-medium">Date</th>
+                  <th className="px-3 py-2.5 text-right font-medium">Total</th>
+                  <th className="px-3 py-2.5 font-medium">Status</th>
+                  <th className="py-2.5 pl-3 text-right font-medium">Match</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#171717]/6">
                 {rows.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50/80">
+                  <tr key={r.id} className="transition-colors duration-150 hover:bg-[#f4f4f5]/50">
                     <td className="py-3 pr-4">
-                      <Link className="font-semibold text-indigo-700 hover:underline" href={`/documents/${r.document_id}`}>{r.invoice_number ?? r.filename}</Link>
-                      <div className="text-xs text-slate-400">{r.filename}</div>
+                      <Link className="font-medium text-[#171717] hover:text-[#1d4ed8]" href={`/documents/${r.document_id}`}>{r.invoice_number ?? r.filename}</Link>
+                      <div className="font-mono text-[12px] text-[#737373]">{r.filename}</div>
                     </td>
-                    <td className="px-3 py-3 text-slate-800">{r.supplier_name || '—'}</td>
-                    <td className="px-3 py-3 text-slate-600">{r.customer_name || '—'}</td>
-                    <td className="px-3 py-3 text-xs text-slate-500 tabular-nums">{r.invoice_date || '—'}</td>
-                    <td className="px-3 py-3 font-medium tabular-nums text-slate-900">{fmt(r.total, r.currency)}</td>
+                    <td className="px-3 py-3 text-[#171717]">{r.supplier_name || '—'}</td>
+                    <td className="px-3 py-3 text-[#525252]">{r.customer_name || '—'}</td>
+                    <td className="px-3 py-3 font-mono text-[12px] tabular-nums text-[#737373]">{r.invoice_date || '—'}</td>
+                    <td className="px-3 py-3 text-right font-mono text-[13px] font-medium tabular-nums text-[#171717]">{fmt(r.total, r.currency)}</td>
                     <td className="px-3 py-3"><Badge status={r.status} /></td>
-                    <td className="py-3 pl-3">
-                      <div className="flex items-center gap-1.5">
-                        {r.match.keyword && <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-700">keyword</span>}
-                        {r.match.semantic && <span className="rounded bg-violet-50 px-1.5 py-0.5 text-[11px] font-medium text-violet-700">semantic</span>}
-                        <span className="text-xs text-slate-400 tabular-nums">{r.score}</span>
-                      </div>
+                    <td className="py-3 pl-3 text-right font-mono text-[12px] text-[#737373] tabular-nums">
+                      {r.match.keyword && 'keyword '}{r.match.semantic && 'semantic '}({r.score})
                     </td>
                   </tr>
                 ))}
-                {!rows.length && <tr><td colSpan={7} className="py-10 text-center text-slate-500">No matching invoices found.</td></tr>}
+                {!rows.length && <tr><td colSpan={7} className="py-10 text-center text-[14px] text-[#737373]">No matching documents found</td></tr>}
               </tbody>
             </table>
           </div>

@@ -97,6 +97,8 @@ export class DocumentsController {
     if (!doc) throw new NotFoundException('Document not found');
     const invoices = await this.db.query(`SELECT * FROM invoices WHERE document_id=$1 ORDER BY seq`, [id]);
     for (const inv of invoices) {
+      inv.document_type = inv.raw?.document_type || 'invoice';
+      inv.summary = inv.raw?.summary || null;
       inv.raw = undefined;
       inv.search_tsv = undefined;
       inv.line_items = await this.db.query(`SELECT id,position,description,quantity,unit_price,amount FROM line_items WHERE invoice_id=$1 ORDER BY position`, [inv.id]);
@@ -108,7 +110,7 @@ export class DocumentsController {
   @Get(':id/text')
   async text(@Param('id', ParseUUIDPipe) id: string, @Query('page') page?: string) {
     return this.db.query(
-      `SELECT page_no, method, ocr_confidence, left(text, 20000) AS text FROM document_pages
+      `SELECT page_no, method, ocr_confidence, left(text, 100000) AS text FROM document_pages
        WHERE document_id=$1 AND ($2::int IS NULL OR page_no=$2) ORDER BY page_no LIMIT 50`,
       [id, page ? +page : null],
     );

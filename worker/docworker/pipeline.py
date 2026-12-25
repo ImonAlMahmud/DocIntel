@@ -160,7 +160,8 @@ def revalidate_invoice(invoice_id: str) -> dict:
         items = c.execute("SELECT description,quantity,unit_price,amount FROM line_items WHERE invoice_id=%s ORDER BY position",
                           (invoice_id,)).fetchall()
         f = lambda v: float(v) if v is not None else None
-        inv = {"invoice_number": r["invoice_number"], "invoice_date": r["invoice_date"].isoformat() if r["invoice_date"] else None,
+        inv = {"document_type": (r.get("raw") or {}).get("document_type", "invoice"),
+               "invoice_number": r["invoice_number"], "invoice_date": r["invoice_date"].isoformat() if r["invoice_date"] else None,
                "supplier_name": r["supplier_name"], "customer_name": r["customer_name"], "currency": r["currency"],
                "subtotal": f(r["subtotal"]), "tax": f(r["tax"]), "total": f(r["total"]),
                "line_items": [{k: (f(v) if k != "description" else v) for k, v in i.items()} for i in items],

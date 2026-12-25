@@ -18,18 +18,30 @@ def _close(a: float, b: float, tol: float = None) -> bool:
 def validate_invoice(inv: dict, find_duplicate: Optional[Callable[[dict], Optional[str]]] = None) -> list:
     """Returns list of issues: {code, severity, field, message}. Any 'error' => manual review."""
     issues = []
+    doc_type = (inv.get("document_type") or "invoice").lower()
 
     def add(code, sev, field, msg):
         issues.append({"code": code, "severity": sev, "field": field, "message": msg})
 
-    for f in REQUIRED:
-        if inv.get(f) in (None, ""):
-            add("MISSING_FIELD", "error", f, f"Required field '{f}' is missing")
-    for f in ["customer_name", "currency"]:
-        if inv.get(f) in (None, ""):
-            add("MISSING_FIELD", "warning", f, f"Field '{f}' is missing")
-    if not inv.get("line_items"):
-        add("NO_LINE_ITEMS", "warning", "line_items", "No line items were extracted")
+    if doc_type == "invoice":
+        for f in REQUIRED:
+            if inv.get(f) in (None, ""):
+                add("MISSING_FIELD", "error", f, f"Required field '{f}' is missing")
+        for f in ["customer_name", "currency"]:
+            if inv.get(f) in (None, ""):
+                add("MISSING_FIELD", "warning", f, f"Field '{f}' is missing")
+        if not inv.get("line_items"):
+            add("NO_LINE_ITEMS", "warning", "line_items", "No line items were extracted")
+    elif doc_type == "receipt":
+        for f in ["supplier_name", "total"]:
+            if inv.get(f) in (None, ""):
+                add("MISSING_FIELD", "error", f, f"Required field '{f}' is missing")
+        if not inv.get("line_items"):
+            add("NO_LINE_ITEMS", "warning", "line_items", "No line items were extracted")
+    else:
+        # Non-invoice documents (payroll, ledger, general spreadsheets, other): don't require invoice-only fields
+        if inv.get("total") is None and not inv.get("line_items"):
+            add("NO_DATA", "warning", "total", "No totals or line items were extracted")
 
     for f in ["subtotal", "tax", "total"]:
         v = inv.get(f)
@@ -54,14 +66,15 @@ def validate_invoice(inv: dict, find_duplicate: Optional[Callable[[dict], Option
 
     amounts = [it["amount"] for it in items if it.get("amount") is not None]
     st, tax, tot = inv.get("subtotal"), inv.get("tax"), inv.get("total")
-    if st is not None and amounts and len(amounts) == len(items) and not _close(sum(amounts), st):
-        add("SUBTOTAL_MISMATCH", "error", "subtotal", f"Sum of line items {sum(amounts):.2f} ≠ subtotal {st:.2f}")
-    if st is not None and tax is not None and tot is not None and not _close(st + tax, tot):
-        add("TOTAL_MISMATCH", "error", "total", f"subtotal {st:.2f} + tax {tax:.2f} = {st + tax:.2f} ≠ total {tot:.2f}")
-    elif st is None and tax is None and tot is not None and amounts and len(amounts) == len(items) and not _close(sum(amounts), tot):
-        add("TOTAL_MISMATCH", "error", "total", f"Sum of line items {sum(amounts):.2f} ≠ total {tot:.2f}")
-    if tot is not None and st is not None and tax is None and not _close(st, tot):
-        add("TOTAL_MISMATCH", "warning", "total", f"subtotal {st:.2f} ≠ total {tot:.2f} and no tax was extracted")
+    if doc_type in ("invoice", "receipt"):
+        if st is not None and amounts and len(amounts) == len(items) and not _close(sum(amounts), st):
+            add("SUBTOTAL_MISMATCH", "error", "subtotal", f"Sum of line items {sum(amounts):.2f} ≠ subtotal {st:.2f}")
+        if st is not None and tax is not None and tot is not None and not _close(st + tax, tot):
+            add("TOTAL_MISMATCH", "error", "total", f"subtotal {st:.2f} + tax {tax:.2f} = {st + tax:.2f} ≠ total {tot:.2f}")
+        elif st is None and tax is None and tot is not None and amounts and len(amounts) == len(items) and not _close(sum(amounts), tot):
+            add("TOTAL_MISMATCH", "error", "total", f"Sum of line items {sum(amounts):.2f} ≠ total {tot:.2f}")
+        if tot is not None and st is not None and tax is None and not _close(st, tot):
+            add("TOTAL_MISMATCH", "warning", "total", f"subtotal {st:.2f} ≠ total {tot:.2f} and no tax was extracted")
 
     low = [f for f, c in (inv.get("confidence") or {}).items() if inv.get(f) is not None and c < 0.5]
     if low:

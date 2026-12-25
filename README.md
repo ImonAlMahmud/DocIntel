@@ -4,6 +4,17 @@ An end-to-end, production-oriented document intelligence platform that automates
 
 ---
 
+## Demo & Walkthrough
+
+- **Recorded Walkthrough (Full System Demo):** [Watch on YouTube](https://youtu.be/5YoffTwqUas)
+- **SaaS Promo Video:** [Watch on YouTube](https://youtu.be/aTswRqWFBgY)
+
+| Recorded Walkthrough | SaaS Promo |
+|---|---|
+| [![DocIntel Walkthrough](https://img.youtube.com/vi/5YoffTwqUas/hqdefault.jpg)](https://youtu.be/5YoffTwqUas) | [![DocIntel Promo](https://img.youtube.com/vi/aTswRqWFBgY/hqdefault.jpg)](https://youtu.be/aTswRqWFBgY) |
+
+---
+
 ## Key Features
 
 - **Multi-Format Ingestion Pipeline**
@@ -171,3 +182,11 @@ Full per-field and per-category breakdown: [EVALUATION.md](EVALUATION.md).
 - [EVALUATION.md](EVALUATION.md) — Measured evaluation metrics on the labeled dataset
 - [PROMPTS.md](PROMPTS.md) — LLM extraction prompt & grounding rules
 - [AI_DISCLOSURE.md](AI_DISCLOSURE.md) — Disclosure of AI-assisted development
+- **Recorded Walkthrough:** [https://youtu.be/5YoffTwqUas](https://youtu.be/5YoffTwqUas)
+- **Promo Video:** [https://youtu.be/aTswRqWFBgY](https://youtu.be/aTswRqWFBgY)
+
+---
+
+## Author
+
+Project by **Mahmudur Rahman Imon** — [www.imonmrahman.com](https://www.imonmrahman.com)

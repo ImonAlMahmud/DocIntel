@@ -18,3 +18,11 @@ storage/
 dump.rdb
 eval/dataset/
 eval/results.json
+
+# Video render artifacts & large media (hosted on YouTube)
+.hyperframes/
+promo-video/.tmp/
+walkthrough-video/.tmp/
+*.mp4
+*.wav
+*.mp3

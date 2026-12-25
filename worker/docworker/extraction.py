@@ -66,14 +66,16 @@ def parse_date(s) -> Optional[str]:
 
 
 # ----------------------------------------------------------------- LLM path
-PROMPT = """You are an invoice information extraction engine.
+PROMPT = """You are a financial document information extraction engine.
 Extract data ONLY from the document text below. Rules:
+- Classify document_type as one of: "invoice", "receipt", "payroll", "ledger", "other".
 - Never invent or guess values. If a field is absent or unclear, use null.
 - Dates as ISO YYYY-MM-DD. Amounts as plain numbers (no currency symbols or thousand separators).
 - currency is a 3-letter ISO code only if explicit in the text (symbol or code), else null.
-- line_items: every purchased row with description, quantity, unit_price, amount (null where missing).
+- line_items: every item/row with description (e.g. item or person name), quantity (null if not a single qty), unit_price (null if not applicable), amount (use the row's line total / total amount / net payable if present).
+- summary: a concise 1-sentence description of what this document is.
 - confidence: 0..1 for each of invoice_number, invoice_date, supplier_name, customer_name, subtotal, tax, total, currency.
-Return a single JSON object with keys: invoice_number, invoice_date, supplier_name, customer_name, subtotal, tax, total, currency, line_items, confidence.
+Return a single JSON object with keys: document_type, summary, invoice_number, invoice_date, supplier_name, customer_name, subtotal, tax, total, currency, line_items, confidence.
 
 DOCUMENT TEXT:
 """
@@ -229,6 +231,11 @@ def finalize(result: dict, text: str, method: str) -> dict:
             c = given.get(f)
             conf[f] = float(c) if isinstance(c, (int, float)) else 0.9
     out["confidence"] = conf
+    doc_type = str(result.get("document_type") or "invoice").strip().lower()
+    if doc_type not in ("invoice", "receipt", "payroll", "ledger", "other"):
+        doc_type = "other"
+    out["document_type"] = doc_type
+    out["summary"] = result.get("summary")
     out["extraction_method"] = method
     out["grounding_notes"] = notes
     return out

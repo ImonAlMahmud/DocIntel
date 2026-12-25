@@ -7,7 +7,7 @@ export type LineItem = { id?: number; position?: number; description: string | n
 export type Invoice = {
   id: string; document_id: string; invoice_number: string | null; invoice_date: string | null; supplier_name: string | null;
   customer_name: string | null; subtotal: number | null; tax: number | null; total: number | null; currency: string | null;
-  status: string; confidence: Record<string, number> | null; line_items: LineItem[]; issues: Issue[];
+  status: string; document_type?: string; summary?: string | null; confidence: Record<string, number> | null; line_items: LineItem[]; issues: Issue[];
 };
 
 const B = '/backend';
@@ -55,23 +55,23 @@ export const api = {
 };
 
 export const STATUS_STYLE: Record<string, string> = {
-  queued: 'bg-slate-100 text-slate-700 ring-1 ring-slate-200',
-  processing: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200',
-  completed: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
-  needs_review: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200',
-  failed: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
-  ok: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
-  corrected: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200',
+  queued: 'bg-[#f4f4f5] text-[#525252] ring-1 ring-[#171717]/8',
+  processing: 'bg-[#eff6ff] text-[#1d4ed8] ring-1 ring-[#1d4ed8]/20',
+  completed: 'bg-[#f0fdf4] text-[#15803d] ring-1 ring-[#16a34a]/20',
+  needs_review: 'bg-[#fffbeb] text-[#b45309] ring-1 ring-[#d97706]/25',
+  failed: 'bg-[#fef2f2] text-[#b91c1c] ring-1 ring-[#dc2626]/20',
+  ok: 'bg-[#f0fdf4] text-[#15803d] ring-1 ring-[#16a34a]/20',
+  corrected: 'bg-[#eff6ff] text-[#1d4ed8] ring-1 ring-[#1d4ed8]/20',
 };
 
 export const STATUS_DOT: Record<string, string> = {
-  queued: 'bg-slate-400',
-  processing: 'bg-sky-500 animate-pulse',
-  completed: 'bg-emerald-500',
-  needs_review: 'bg-amber-500',
-  failed: 'bg-rose-500',
-  ok: 'bg-emerald-500',
-  corrected: 'bg-indigo-500',
+  queued: 'bg-[#737373]',
+  processing: 'bg-[#1d4ed8]',
+  completed: 'bg-[#16a34a]',
+  needs_review: 'bg-[#d97706]',
+  failed: 'bg-[#dc2626]',
+  ok: 'bg-[#16a34a]',
+  corrected: 'bg-[#1d4ed8]',
 };
 
 export const fmt = (n: number | null | undefined, cur?: string | null) =>

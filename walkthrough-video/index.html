@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+      :root {
+        --bg: #0b0e17;
+        --surface: #121726;
+        --raised: #1a2135;
+        --ink: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --hairline: rgba(248, 250, 252, 0.12);
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html, body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        perspective: 1600px;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 84px;
+        opacity: 0;
+        transform-style: preserve-3d;
+      }
+
+      .top-bar {
+        width: 100%;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 22px;
+      }
+
+      .kicker {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      .title {
+        font-size: 48px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+      }
+
+      .frame {
+        position: relative;
+        border-radius: 16px;
+        border: 1px solid var(--hairline);
+        background: var(--surface);
+        box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
+        overflow: hidden;
+        transform-style: preserve-3d;
+      }
+
+      .frame-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 18px;
+        background: var(--raised);
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(248, 250, 252, 0.25); }
+      .url { margin-left: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 16px; color: var(--muted); }
+
+      .shot-wrap { position: relative; overflow: hidden; }
+      .shot-wrap img, .shot-wrap video {
+        display: block;
+        width: 100%;
+        height: auto;
+        transform-origin: center center;
+        will-change: transform;
+      }
+
+      .hl-box {
+        position: absolute;
+        border: 3px solid var(--accent);
+        border-radius: 10px;
+        background: rgba(56, 189, 248, 0.08);
+        box-shadow: 0 0 24px rgba(56, 189, 248, 0.4);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .hl-tag {
+        position: absolute;
+        padding: 8px 16px;
+        border-radius: 8px;
+        background: #0ea5e9;
+        color: #082f49;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 18px;
+        font-weight: 700;
+        white-space: nowrap;
+        opacity: 0;
+      }
+
+      .pipe-strip {
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .pipe-node {
+        padding: 10px 20px;
+        border-radius: 10px;
+        background: var(--raised);
+        border: 1px solid var(--hairline);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 22px;
+        color: var(--ink);
+      }
+
+      .dual {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+      }
+
+      .shot-cap {
+        padding: 12px 18px;
+        background: var(--raised);
+        border-top: 1px solid var(--hairline);
+        font-size: 28px;
+        font-weight: 600;
+      }
+
+      .metrics-grid {
+        margin-top: 32px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+        width: 1400px;
+      }
+
+      .m-card {
+        padding: 32px;
+        border-radius: 16px;
+        background: var(--surface);
+        border: 1px solid var(--hairline);
+        text-align: center;
+      }
+
+      .m-val {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 64px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .m-lbl {
+        margin-top: 10px;
+        font-size: 28px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="104"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Cloned Voiceover Clips ("Imon Voice" via ElevenLabs) -->
+      <audio src="assets/vo_1.mp3" class="clip" data-start="0.2" data-duration="14.536" data-track-index="1"></audio>
+      <audio src="assets/vo_2.mp3" class="clip" data-start="15.3" data-duration="19.876" data-track-index="1"></audio>
+      <audio src="assets/vo_3.mp3" class="clip" data-start="35.8" data-duration="20.480" data-track-index="1"></audio>
+      <audio src="assets/vo_4.mp3" class="clip" data-start="56.8" data-duration="15.650" data-track-index="1"></audio>
+      <audio src="assets/vo_5.mp3" class="clip" data-start="72.8" data-duration="13.653" data-track-index="1"></audio>
+      <audio src="assets/vo_6.mp3" class="clip" data-start="87.0" data-duration="16.533" data-track-index="1"></audio>
+
+      <!-- SCENE 1: INTRO & DASHBOARD (0.0s - 15.0s) -->
+      <section id="s1" class="scene" style="opacity: 1;">
+        <div class="top-bar s1-el">
+          <div class="title">DocIntel — Document Intelligence System</div>
+          <div class="kicker">01 / Overview</div>
+        </div>
+        <div class="frame s1-3d" style="width: 1420px;" data-layout-ignore>
+          <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">localhost:3000</span></div>
+          <div class="shot-wrap">
+            <img id="s1-img" src="assets/shot-home.png" alt="Dashboard" />
+            <div id="s1-hl1" class="hl-box" style="left:6%;top:16%;width:88%;height:14%;"></div>
+            <div id="s1-tag1" class="hl-tag" style="left:7%;top:9%;">Real-Time Pipeline Status</div>
+            <div id="s1-hl2" class="hl-box" style="left:6%;top:56%;width:88%;height:34%;"></div>
+            <div id="s1-tag2" class="hl-tag" style="right:7%;top:49%;">Processed Documents</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: UPLOAD & BACKGROUND PIPELINE (15.0s - 35.5s) -->
+      <section id="s2" class="scene">
+        <div class="top-bar s2-el">
+          <div class="title">Multi-Format Upload &amp; Async Pipeline</div>
+          <div class="kicker">02 / Ingestion &amp; Queue</div>
+        </div>
+        <div class="frame s2-3d" style="width: 1340px;" data-layout-ignore>
+          <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">localhost:3000 — Live Screen Walkthrough</span></div>
+          <div class="shot-wrap">
+            <video
+              id="s2-vid"
+              src="assets/walkthrough.mp4"
+              class="clip"
+              data-start="15.0"
+              data-duration="20.5"
+              data-track-index="2"
+              muted
+              playsinline
+            ></video>
+          </div>
+        </div>
+        <div class="pipe-strip s2-el" data-layout-ignore>
+          <span class="pipe-node">Magic-Byte Check</span>
+          <span class="pipe-node">→ Redis + BullMQ</span>
+          <span class="pipe-node">→ PyMuPDF + RapidOCR + pandas</span>
+          <span class="pipe-node">→ PostgreSQL</span>
+        </div>
+      </section>
+
+      <!-- SCENE 3: PDF EXTRACTION & GROUNDING (35.5s - 56.5s) -->
+      <section id="s3" class="scene">
+        <div class="top-bar s3-el">
+          <div class="title">PDF Extraction &amp; Anti-Hallucination Grounding</div>
+          <div class="kicker">03 / Groq LLM + Validation</div>
+        </div>
+        <div class="frame s3-3d" style="width: 1420px;" data-layout-ignore>
+          <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">localhost:3000/documents/INV-000643</span></div>
+          <div class="shot-wrap">
+            <img id="s3-img" src="assets/shot-pdf.png" alt="PDF Detail" />
+            <div id="s3-hl1" class="hl-box" style="left:6%;top:22%;width:35%;height:68%;"></div>
+            <div id="s3-tag1" class="hl-tag" style="left:7%;top:15%;">Original PDF Preview</div>
+            <div id="s3-hl2" class="hl-box" style="left:43%;top:22%;width:52%;height:56%;"></div>
+            <div id="s3-tag2" class="hl-tag" style="right:7%;top:15%;">Grounded Fields + Inline Edit</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: MULTI-SHEET EXCEL & DOCUMENT TYPES (56.5s - 72.5s) -->
+      <section id="s4" class="scene">
+        <div class="top-bar s4-el">
+          <div class="title">Multi-Sheet Excel &amp; Document-Type Awareness</div>
+          <div class="kicker">04 / Spreadsheets</div>
+        </div>
+        <div class="frame s4-3d" style="width: 1420px;" data-layout-ignore>
+          <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">localhost:3000/documents/Mentor-Payment-2026</span></div>
+          <div class="shot-wrap">
+            <img id="s4-img" src="assets/shot-xlsx.png" alt="Excel Detail" />
+            <div id="s4-hl1" class="hl-box" style="left:5%;top:22%;width:90%;height:58%;"></div>
+            <div id="s4-tag1" class="hl-tag" style="left:6%;top:15%;">Final / Draft Sheet Tabs</div>
+            <div id="s4-hl2" class="hl-box" style="left:5%;top:82%;width:90%;height:15%;"></div>
+            <div id="s4-tag2" class="hl-tag" style="right:6%;top:75%;">Classified as Payroll / Ledger</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 5: HYBRID SEARCH & CROSS-VERIFY (72.5s - 86.7s) -->
+      <section id="s5" class="scene">
+        <div class="top-bar s5-el">
+          <div class="title">Hybrid Search &amp; Cross-Verification</div>
+          <div class="kicker">05 / Search &amp; Reconcile</div>
+        </div>
+        <div class="dual">
+          <div class="frame s5-left" data-layout-ignore>
+            <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">localhost:3000/search</span></div>
+            <div class="shot-wrap">
+              <img id="s5-img1" src="assets/shot-search.png" alt="Search" />
+              <div id="s5-hl1" class="hl-box" style="left:6%;top:24%;width:88%;height:14%;"></div>
+              <div id="s5-tag1" class="hl-tag" style="right:7%;top:16%;">PostgreSQL + Qdrant Vector</div>
+            </div>
+            <div class="shot-cap">Keyword + Semantic Search</div>
+          </div>
+          <div class="frame s5-right" data-layout-ignore>
+            <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">localhost:3000/reconcile</span></div>
+            <div class="shot-wrap">
+              <img id="s5-img2" src="assets/shot-reconcile.png" alt="Reconcile" />
+              <div id="s5-hl2" class="hl-box" style="left:6%;top:24%;width:88%;height:20%;"></div>
+              <div id="s5-tag2" class="hl-tag" style="left:7%;top:16%;">PDF ↔ PDF &amp; PDF ↔ Excel</div>
+            </div>
+            <div class="shot-cap">Cross-Document Reconciliation</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 6: TESTS, EVALUATION & OUTRO (86.7s - 104.0s) -->
+      <section id="s6" class="scene" style="text-align: center;">
+        <div class="kicker s6-el">06 / Verified Results</div>
+        <h1 class="title s6-el" style="font-size: 64px; margin-top: 12px;">Tested, Measured &amp; Ready</h1>
+        <div class="metrics-grid s6-el" data-layout-ignore>
+          <div class="m-card">
+            <div class="m-val">39/39</div>
+            <div class="m-lbl">Automated Tests Passing</div>
+          </div>
+          <div class="m-card">
+            <div class="m-val">96.5%</div>
+            <div class="m-lbl">Field Extraction Accuracy</div>
+          </div>
+          <div class="m-card">
+            <div class="m-val">100%</div>
+            <div class="m-lbl">Valid Document Success</div>
+          </div>
+        </div>
+        <div class="s6-el" style="margin-top: 44px; font-family: 'IBM Plex Mono', monospace; font-size: 28px; color: #94a3b8;">
+          Project by <span style="color: #f8fafc; font-weight: 600;">Mahmudur Rahman Imon</span> · <span style="color: #38bdf8;">www.imonmrahman.com</span>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Scene 1: 0.0 - 15.0s
+      tl.set("#s1", { opacity: 1 }, 0)
+        .fromTo(".s1-3d", { rotateX: 4, scale: 0.96 }, { rotateX: 0, scale: 1, duration: 1.0, ease: "power3.out" }, 0)
+        .to(["#s1-hl1", "#s1-tag1"], { opacity: 1, duration: 0.4 }, 3.5)
+        .to(["#s1-hl1", "#s1-tag1"], { opacity: 0, duration: 0.3 }, 7.5)
+        .to(["#s1-hl2", "#s1-tag2"], { opacity: 1, duration: 0.4 }, 8.0)
+        .to("#s1-img", { scale: 1.06, transformOrigin: "50% 60%", duration: 6.0, ease: "sine.inOut" }, 7.5)
+        .to("#s1", { opacity: 0, duration: 0.4 }, 14.6);
+
+      // Scene 2: 15.0 - 35.5s
+      tl.set("#s2", { opacity: 1 }, 14.9)
+        .fromTo(".s2-el", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 15.0)
+        .fromTo(".s2-3d", { opacity: 0, rotateX: 4, scale: 0.96 }, { opacity: 1, rotateX: 0, scale: 1, duration: 0.7, ease: "power3.out" }, 15.0)
+        .to("#s2", { opacity: 0, duration: 0.4 }, 35.1);
+
+      // Scene 3: 35.5 - 56.5s
+      tl.set("#s3", { opacity: 1 }, 35.4)
+        .fromTo(".s3-el", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 35.5)
+        .fromTo(".s3-3d", { opacity: 0, rotateY: -5, scale: 0.96 }, { opacity: 1, rotateY: 0, scale: 1, duration: 0.7, ease: "power3.out" }, 35.5)
+        .to(["#s3-hl1", "#s3-tag1"], { opacity: 1, duration: 0.4 }, 37.5)
+        .to(["#s3-hl1", "#s3-tag1"], { opacity: 0, duration: 0.3 }, 42.5)
+        .to(["#s3-hl2", "#s3-tag2"], { opacity: 1, duration: 0.4 }, 43.0)
+        .to("#s3-img", { scale: 1.12, transformOrigin: "72% 45%", duration: 8.0, ease: "sine.inOut" }, 43.0)
+        .to("#s3", { opacity: 0, duration: 0.4 }, 56.1);
+
+      // Scene 4: 56.5 - 72.5s
+      tl.set("#s4", { opacity: 1 }, 56.4)
+        .fromTo(".s4-el", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 56.5)
+        .fromTo(".s4-3d", { opacity: 0, rotateY: 5, scale: 0.96 }, { opacity: 1, rotateY: 0, scale: 1, duration: 0.7, ease: "power3.out" }, 56.5)
+        .to(["#s4-hl1", "#s4-tag1"], { opacity: 1, duration: 0.4 }, 59.5)
+        .to(["#s4-hl1", "#s4-tag1"], { opacity: 0, duration: 0.3 }, 64.5)
+        .to(["#s4-hl2", "#s4-tag2"], { opacity: 1, duration: 0.4 }, 65.0)
+        .to("#s4", { opacity: 0, duration: 0.4 }, 72.1);
+
+      // Scene 5: 72.5 - 86.7s
+      tl.set("#s5", { opacity: 1 }, 72.4)
+        .fromTo(".s5-el", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 72.5)
+        .fromTo(".s5-left", { opacity: 0, rotateY: 10, scale: 0.94 }, { opacity: 1, rotateY: 4, scale: 1, duration: 0.6, ease: "power3.out" }, 72.6)
+        .fromTo(".s5-right", { opacity: 0, rotateY: -10, scale: 0.94 }, { opacity: 1, rotateY: -4, scale: 1, duration: 0.6, ease: "power3.out" }, 72.8)
+        .to(["#s5-hl1", "#s5-tag1"], { opacity: 1, duration: 0.4 }, 74.0)
+        .to(["#s5-hl2", "#s5-tag2"], { opacity: 1, duration: 0.4 }, 79.0)
+        .to("#s5", { opacity: 0, duration: 0.4 }, 86.3);
+
+      // Scene 6: 86.7 - 104.0s
+      tl.set("#s6", { opacity: 1 }, 86.6)
+        .fromTo(".s6-el", { opacity: 0, y: 20, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.14, ease: "power3.out" }, 86.8);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
